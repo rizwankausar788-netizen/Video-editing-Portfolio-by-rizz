@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Editor — Cinematic Portfolio</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0a0a0a; color:#f5f0e8; font-family:Georgia,'Times New Roman',serif; }
+  .hero { position:relative; height:100svh; overflow:hidden; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .hero video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55; }
+  .hero::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,.85) 100%); }
+  .hero-text { position:relative; z-index:2; padding:0 20px; }
+  .hero .name { letter-spacing:.45em; text-transform:uppercase; font-size:clamp(12px,2vw,16px); color:#d8c9a3; }
+  .hero h1 { font-size:clamp(52px,11vw,140px); line-height:.95; text-transform:uppercase; font-weight:400; margin:14px 0; }
+  .hero .tagline { font-style:italic; font-size:clamp(16px,2.6vw,24px); color:#e8e0cf; }
+  section { padding:90px 6vw; max-width:1200px; margin:0 auto; }
+  h2 { font-size:clamp(34px,6vw,64px); text-transform:uppercase; font-weight:400; margin-bottom:14px; }
+  .section-caption { color:#b9b0a0; font-style:italic; margin-bottom:44px; font-size:18px; }
+  .works { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:36px; }
+  .work video { width:100%; border-radius:14px; background:#000; display:block; }
+  .work.vertical video { aspect-ratio:9/16; object-fit:cover; max-height:560px; margin:0 auto; width:auto; max-width:100%; }
+  .work h3 { font-size:26px; font-weight:400; margin:16px 0 6px; }
+  .work p { color:#b9b0a0; line-height:1.55; }
+  .services { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:22px; }
+  .service { border:1px solid #33302a; border-radius:14px; padding:28px; }
+  .service h3 { font-weight:400; font-size:22px; margin-bottom:10px; color:#d8c9a3; }
+  .service p { color:#b9b0a0; line-height:1.55; }
+  .contact { text-align:center; padding-bottom:120px; }
+  .buttons { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:30px; }
+  .buttons a { color:#0a0a0a; background:#d8c9a3; text-decoration:none; padding:15px 34px; border-radius:999px; font-size:17px; }
+  .buttons a.ghost { background:transparent; color:#f5f0e8; border:1px solid #55504a; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <video id="heroVideo" autoplay muted loop playsinline></video>
+  <div class="hero-text">
+    <div class="name" id="editorName"></div>
+    <h1 id="mainTitle"></h1>
+    <div class="tagline" id="tagline"></div>
+  </div>
+</header>
+
+<section>
+  <h2 id="workTitle"></h2>
+  <p class="section-caption" id="workCaption"></p>
+  <div class="works" id="works"></div>
+</section>
+
+<section>
+  <h2>Services</h2>
+  <p class="section-caption">Edits that feel like films.</p>
+  <div class="services">
+    <div class="service"><h3>Cinematic Montages</h3><p>Story-driven edits with rhythm, emotion and a film look.</p></div>
+    <div class="service"><h3>Vertical Reels</h3><p>Scroll-stopping 9:16 edits made for Instagram and Shorts.</p></div>
+    <div class="service"><h3>Lyric &amp; Text Animation</h3><p>Words that move with the music, beat by beat.</p></div>
+    <div class="service"><h3>Grade &amp; Transitions</h3><p>Colour grading and smooth transitions that tie every frame together.</p></div>
+  </div>
+</section>
+
+<section class="contact">
+  <h2 id="contactTitle"></h2>
+  <p class="section-caption" id="contactCaption"></p>
+  <div class="buttons">
+    <a id="whatsappBtn" href="#" target="_blank" rel="noopener">Hire Me on WhatsApp</a>
+    <a id="instagramBtn" class="ghost" href="#" target="_blank" rel="noopener">Instagram</a>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   ✏️  SIRF YE CONFIG EDIT KARO — baaki code chhune ki zaroorat nahi
+   Title, caption, naam, background video, naye videos:
+   sab kuch yahi se change hota hai.
+   ============================================================ */
+const CONFIG = {
+
+  // 👤 Naam (baad me asli naam yaha likh do)
+  name: "[His Name]",
+
+  // 🎬 Bada title aur uske neeche wali line (caption/tagline)
+  title: "Video Editor",
+  tagline: "Turning moments into cinema.",
+
+  // 🎥 Background video (hero ke peeche chalne wala)
+  // Naya background video chahiye toh:
+  //   Option 1: videos folder me hero.mp4 ko naye video se replace kar do (naam same rakho)
+  //   Option 2: naya video videos folder me daalo aur neeche uska naam likh do
+  heroVideo: "videos/hero.mp4",
+  heroPoster: "images/hero-poster.jpg",
+
+  // 🖼️ Selected Work section ka title + caption
+  workTitle: "Selected Work",
+  workCaption: "Recent edits — tap any video to play with sound.",
+
+  // 🎞️ Videos ki list
+  // Naya video add karna hai toh:
+  //   1. Video file ko videos folder me daalo (jaise videos/new-edit.mp4)
+  //   2. Neeche ek block copy-paste karke title, caption aur file ka naam badal do
+  //   3. Vertical (reel) video hai toh vertical: true, warna false
+  works: [
+    {
+      title: "Cinematic Montage",
+      caption: "A fast-cut montage — posters, workshop frames and a comic-book collage, cut to the beat.",
+      video: "videos/hero.mp4",
+      poster: "images/hero-poster.jpg",
+      vertical: false
+    },
+    {
+      title: "I'm a STAR — Lyric Reel",
+      caption: "Vertical lyric edit with animated text and a starry grade, made for reels.",
+      video: "videos/star-reel.mp4",
+      poster: "images/reel-poster.jpg",
+      vertical: true
+    }
+    // 👇 Naya video yaha add karo, upar wale block jaisa ek aur block bana ke
+    // ,{
+    //   title: "Naye Video Ka Title",
+    //   caption: "Is video ke baare me ek line.",
+    //   video: "videos/new-edit.mp4",
+    //   poster: "",
+    //   vertical: true
+    // }
+  ],
+
+  // 📩 Contact section
+  contactTitle: "Let's Create Something Cinematic",
+  contactCaption: "Have a song, occasion or idea in mind? Send it over.",
+  whatsapp: "",   // apna number daalo, jaise: "919876543210" (country code ke saath, + ke bina)
+  instagram: ""   // username daalo, jaise: "yourusername" (@ ke bina)
+};
+/* ================= CONFIG KHATAM ================= */
+
+
+// Neeche ka code CONFIG ko page par lagata hai — edit karne ki zaroorat nahi.
+document.title = CONFIG.name + " — " + CONFIG.title;
+document.getElementById('editorName').textContent = CONFIG.name;
+document.getElementById('mainTitle').textContent = CONFIG.title;
+document.getElementById('tagline').textContent = CONFIG.tagline;
+document.getElementById('workTitle').textContent = CONFIG.workTitle;
+document.getElementById('workCaption').textContent = CONFIG.workCaption;
+document.getElementById('contactTitle').textContent = CONFIG.contactTitle;
+document.getElementById('contactCaption').textContent = CONFIG.contactCaption;
+
+const hero = document.getElementById('heroVideo');
+hero.src = CONFIG.heroVideo;
+if (CONFIG.heroPoster) hero.poster = CONFIG.heroPoster;
+
+const worksEl = document.getElementById('works');
+CONFIG.works.forEach(function(w) {
+  const card = document.createElement('div');
+  card.className = 'work' + (w.vertical ? ' vertical' : '');
+  const video = document.createElement('video');
+  video.src = w.video;
+  if (w.poster) video.poster = w.poster;
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  const h3 = document.createElement('h3');
+  h3.textContent = w.title;
+  const p = document.createElement('p');
+  p.textContent = w.caption;
+  card.appendChild(video);
+  card.appendChild(h3);
+  card.appendChild(p);
+  worksEl.appendChild(card);
+});
+
+const wa = document.getElementById('whatsappBtn');
+if (CONFIG.whatsapp) {
+  wa.href = 'https://wa.me/' + CONFIG.whatsapp.replace(/[^0-9]/g, '');
+} else {
+  wa.style.display = 'none';
+}
+const ig = document.getElementById('instagramBtn');
+if (CONFIG.instagram) {
+  ig.href = 'https://instagram.com/' + CONFIG.instagram.replace('@', '');
+} else {
+  ig.style.display = 'none';
+}
+</script>
+</body>
+</html>
